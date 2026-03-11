@@ -2,6 +2,7 @@
 # ══════════════════════════════════════════════
 #  VOID Conky Theme — Installer
 #  AlagrApHY Studios — Zero Edition
+#   if you have less cpus comment the extra ones
 # ══════════════════════════════════════════════
 set -e
 THEME="$HOME/.config/conky/void"
@@ -10,7 +11,7 @@ echo "// installing VOID theme..."
 
 mkdir -p "$THEME/images"
 cp conkyrc "$HOME/.conkyrc"
-cp images/* "$THEME/images/"
+cp *.png "$THEME/images/"
 
 # Patch the IMG variable into the conkyrc
 sed -i "s|\$IMG|$THEME/images|g" "$HOME/.conkyrc"
