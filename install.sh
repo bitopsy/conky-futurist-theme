@@ -15,7 +15,7 @@ cp *.png "$THEME/images/"
 cp helpers/helpers.lua "$THEME/helpers/"
 
 sed -i "s|\$IMG|$THEME/images|g" "$HOME/.conkyrc"
-sed -i "s|\$HOME/.config/conky/void/helpers/helpers.lua|$THEME/helpers/helpers.lua|g" "$HOME/.conkyrc"
+sed -i "s|LUA_LOAD_PATH|$THEME/helpers/helpers.lua|g" "$HOME/.conkyrc"
 
 echo "// fonts..."
 echo "  Recommended font: Recursive Mono Casual Static"
