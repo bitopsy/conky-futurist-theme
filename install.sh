@@ -2,7 +2,6 @@
 # ══════════════════════════════════════════════
 #  VOID Conky Theme — Installer
 #  AlagrApHY Studios — Zero Edition
-#   if you have less cpus comment the extra ones
 # ══════════════════════════════════════════════
 set -e
 THEME="$HOME/.config/conky/void"
@@ -10,16 +9,15 @@ THEME="$HOME/.config/conky/void"
 echo "// installing VOID theme..."
 
 mkdir -p "$THEME/images"
+mkdir -p "$THEME/helpers"
 cp conkyrc "$HOME/.conkyrc"
 cp *.png "$THEME/images/"
+cp helpers/helpers.lua "$THEME/helpers/"
 
-# Patch the IMG variable into the conkyrc
 sed -i "s|\$IMG|$THEME/images|g" "$HOME/.conkyrc"
+sed -i "s|\$HOME/.config/conky/void/helpers/helpers.lua|$THEME/helpers/helpers.lua|g" "$HOME/.conkyrc"
 
 echo "// fonts..."
-# Try to install Hack as fallback monospace
-sudo apt-get install -y fonts-hack-ttf 2>/dev/null || true
-echo ""
 echo "  Recommended font: Recursive Mono Casual Static"
 echo "  Download: https://www.recursive.design"
 echo "  Install .ttf to ~/.local/share/fonts/ then run: fc-cache -fv"
@@ -28,10 +26,26 @@ echo "  Fallback: edit ~/.conkyrc and replace"
 echo "  'Recursive Mono Casual Static' → 'Hack' or 'JetBrains Mono'"
 echo ""
 
-echo "// network interface check..."
-echo "  Detected interfaces:"
-ip -o link show | awk -F': ' '{print "  " $2}'
-echo "  Edit ~/.conkyrc — replace 'enp27s0' / 'enp5s0' with yours"
+echo "// detecting network interface..."
+IFACE=$(ip -o -4 route show default 2>/dev/null | awk '{print $5}' | head -1)
+if [ -n "$IFACE" ]; then
+    echo "  Default interface: $IFACE"
+    echo "  (auto-detected at runtime via helpers.lua)"
+else
+    echo "  No default route found. Will fall back to eth0."
+    echo "  Set IFACE environment variable to override:"
+    echo "    IFACE=wlan0 conky -c ~/.conkyrc"
+fi
+echo ""
+
+echo "// GPU detection..."
+if command -v nvidia-smi &>/dev/null && nvidia-smi &>/dev/null; then
+    echo "  NVIDIA GPU detected — full stats enabled"
+elif [ -d /sys/class/drm ]; then
+    echo "  AMD/Intel GPU detected — temperature-only mode"
+else
+    echo "  No GPU detected — section will show N/A"
+fi
 echo ""
 
 echo "// launching..."

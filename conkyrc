@@ -1,48 +1,31 @@
 -- ╔══════════════════════════════════════════════════════════════╗
 --   V O I D  //  SYSTEM MONITOR
 --   AlagrApHY Studios — Zero Edition
+--   Compatible with Conky 1.10+ (Lua syntax)
 --   images → ~/.config/conky/void/images/
+--   helpers.lua → ~/.config/conky/void/helpers/
 -- ╚══════════════════════════════════════════════════════════════╝
 
 conky.config = {
 
-    background          = true,
-    use_xft             = true,
+    background              = true,
+    use_xft                 = true,
+    font                    = 'Recursive Mono Casual Static:size=8',
+    xftalpha                = 1.0,
+    update_interval         = 1.0,
+    total_run_times         = 0,
 
-    -- Recursive Mono — tight, technical, futuristic monospace
-    -- Install: https://www.recursive.design  or fallback: Hack, JetBrains Mono
-    font                = 'Recursive Mono Casual Static:size=8',
-
-    xftalpha            = 1.0,
-    update_interval     = 0.5,
-    total_run_times     = 0,
-
-    -- Window — near-void dark, nearly opaque
-    own_window          = true,
-    own_window_type     = 'desktop',
-    own_window_class    = 'conky',
+    own_window              = true,
+    own_window_type         = 'desktop',
+    own_window_class        = 'conky',
     own_window_argb_visual  = true,
     own_window_argb_value   = 230,
     own_window_colour       = '#03040A',
-    own_window_hints    = 'undecorated,below,sticky,skip_taskbar,skip_pager',
+    own_window_hints        = 'undecorated,below,sticky,skip_taskbar,skip_pager',
 
-    double_buffer       = true,
-    draw_shades         = false,
-    draw_outline        = false,
-    draw_borders        = false,
-    draw_graph_borders  = false,
-    stippled_borders    = 0,
-    border_width        = 0,
-    border_inner_margin = 12,
-
-    -- Colour system
-    -- cyan  #00F0FF  — primary accent / active values
-    -- white #DCE6EB  — secondary text
-    -- dim   #3C4A52  — muted / structural
-    -- dark  #0D1117  — subtle fills
-    default_color       = '#00F0FF',
-    default_shade_color = '#000000',
-    default_outline_color = '#000000',
+    double_buffer           = true,
+    draw_graph_borders      = false,
+    border_inner_margin     = 12,
 
     color0 = '#00F0FF',   -- cyan       primary accent
     color1 = '#DCE6EB',   -- near-white data values
@@ -53,22 +36,28 @@ conky.config = {
     color6 = '#1A2830',   -- plate      bar bg hint
     color7 = '#536370',   -- muted      secondary labels
 
-    alignment           = 'top_right',
-    gap_x               = 15,
-    gap_y               = 145,
+    default_color           = '#00F0FF',
+    default_shade_color     = '#000000',
+    default_outline_color   = '#000000',
 
-    no_buffers          = true,
-    cpu_avg_samples     = 2,
-    net_avg_samples     = 2,
-    override_utf8_locale= true,
-    use_spacer          = 'none',
-    maximum_width       = 340,
-    minimum_height      = 800,
-    uppercase           = false,
+    alignment               = 'top_right',
+    gap_x                   = 15,
+    gap_y                   = 145,
 
-    out_to_console      = false,
-    out_to_stderr       = false,
-    extra_newline       = false,
+    no_buffers              = true,
+    cpu_avg_samples         = 2,
+    net_avg_samples         = 2,
+    override_utf8_locale    = true,
+    use_spacer              = 'none',
+    maximum_width           = 340,
+    minimum_height          = 800,
+    uppercase                = false,
+
+    out_to_console          = false,
+    out_to_stderr           = false,
+    extra_newline           = false,
+
+    lua_load                = '$HOME/.config/conky/void/helpers/helpers.lua',
 };
 
 -- ──────────────────────────────────────────────────────────────
@@ -96,7 +85,7 @@ ${voffset 4}${image $IMG/thin_rule.png -p 0,116 -s 340x1}
 \
 ${voffset 8}${color3}${font Recursive Mono Casual Static:size=6}SYSTEM${font}${color2} ─────────────────────────────${color}
 ${image $IMG/accent_bar.png -p 0,132 -s 6x20}
-${color2}os       ${color1}${alignr}${execi 600 lsb_release -si} ${machine}${color}
+${color2}os       ${color1}${alignr}${execi 600 lsb_release -si 2>/dev/null || awk -F= '/^NAME/{gsub(/"/,"",$2);print $2;exit}' /etc/os-release} ${machine}${color}
 ${color2}kernel   ${color1}${alignr}${kernel}${color}
 ${color2}uptime   ${color1}${alignr}${uptime}${color}
 \
@@ -104,7 +93,7 @@ ${voffset 4}${image $IMG/thin_rule.png -p 0,185 -s 340x1}
 \
 ${voffset 8}${color3}${font Recursive Mono Casual Static:size=6}PROCESSOR${font}${color2} ───────────────────────────${color}
 ${image $IMG/accent_bar.png -p 0,202 -s 6x48}
-${color7}${font Recursive Mono Casual Static:size=6}${execi 1000 cat /proc/cpuinfo|grep 'model name'|sed -e 's/model name.*: //'|uniq|cut -c1-36}${font}${color}
+${color7}${font Recursive Mono Casual Static:size=6}${execi 1000 awk -F: '/model name/{gsub(/^ +/,"",$2);print $2;exit}' /proc/cpuinfo | cut -c1-36}${font}${color}
 ${color2}load     ${color1}${alignr}${loadavg}${color}
 ${color2}procs    ${color1}${alignr}${processes} total  ${color0}${running_processes} running${color}
 \
@@ -129,11 +118,7 @@ ${voffset 4}${image $IMG/thin_rule.png -p 0,408 -s 340x1}
 \
 ${voffset 8}${color3}${font Recursive Mono Casual Static:size=6}GRAPHICS${font}${color2} ────────────────────────────${color}
 ${image $IMG/accent_bar.png -p 0,424 -s 6x20}
-${color7}${font Recursive Mono Casual Static:size=6}${exec nvidia-smi --query-gpu=gpu_name --format=csv,noheader,nounits}${font}${color}
-${color2}temp     ${color1}${alignr}${execi 60 nvidia-settings -query [gpu:0]/GPUCoreTemp -t} °C${color}
-${color2}util     ${color1}${alignr}${exec nvidia-smi | grep % | cut -c 61-63} %${color}
-${color2}vram     ${color1}${alignr}${exec nvidia-smi | grep % | cut -c 37-40} MB${color}
-${color2}power    ${color1}${alignr}${exec nvidia-smi | grep % | cut -c 21-23} W${color}
+${lua_parse gpu_section}
 \
 ${voffset 4}${image $IMG/thin_rule.png -p 0,490 -s 340x1}
 \
@@ -170,14 +155,8 @@ ${voffset 4}${image $IMG/thin_rule.png -p 0,754 -s 340x1}
 ${voffset 8}${color3}${font Recursive Mono Casual Static:size=6}NETWORK${font}${color2} ─────────────────────────────${color}
 ${image $IMG/accent_bar.png -p 0,770 -s 6x20}
 ${color2}host     ${color1}${alignr}${nodename}${color}
-${color2}wan      ${color1}${alignr}${execi 60 wget -qO- ifconfig.co}${color}
-${color2}lan      ${color1}${alignr}${addr enp27s0}${color}
-\
-${image $IMG/graph_bg.png -p 158,814 -s 180x22}
-${color2}↓ ${downspeed enp27s0}  ${color7}${totaldown enp27s0}${color3}${alignr}${downspeedgraph enp27s0 20,182 071318 00F0FF}${color}
-\
-${image $IMG/graph_bg.png -p 158,840 -s 180x22}
-${color2}↑ ${upspeed enp27s0}  ${color7}${totalup enp27s0}${color3}${alignr}${upspeedgraph enp5s0 20,182 071318 00F0FF}${color}
+${color2}wan      ${color1}${alignr}${execi 60 curl -s --max-time 5 ifconfig.co 2>/dev/null || echo "N/A"}${color}
+${lua_parse net_section}
 \
 ${voffset 8}${image $IMG/rule.png -p 0,874 -s 340x2}
 ${image $IMG/corner_bl.png -p 2,878  -s 18x18}

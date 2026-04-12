@@ -27,6 +27,8 @@ cyan accent, razor-thin lines, strict monospace grid. No decoration — pure sig
 void-conky/
 ├── conkyrc
 ├── install.sh
+├── helpers/
+│   └── helpers.lua       auto-detect NIC + GPU
 └── images/
     ├── accent_bar.png   (6×24)   left-edge section glow strip
     ├── chevron.png      (10×8)   decorative chevron
@@ -52,8 +54,27 @@ chmod +x install.sh
 ./install.sh
 ```
 
-The installer copies files, patches the image path, attempts to install
-`fonts-hack-ttf` as a fallback, and launches conky.
+The installer copies files, patches image and helper paths, attempts to
+detect your network interface and GPU type, and launches conky.
+
+---
+
+## Auto-Detection
+
+### Network Interface
+
+Detected at runtime via `helpers.lua` — reads the default route from
+`ip route`. Override with the `IFACE` environment variable:
+
+```bash
+IFACE=wlan0 conky -c ~/.conkyrc
+```
+
+### GPU
+
+- **NVIDIA** (via `nvidia-smi`): Shows name, temp, utilisation, VRAM, power
+- **AMD / Intel** (via `sysfs` hwmon): Shows name, temperature
+- **None detected**: Shows `N/A`
 
 ---
 
@@ -68,20 +89,11 @@ a subtle organic quality that reads as technical without being sterile.
 fc-cache -fv
 ```
 
-Fallbacks in order of preference: `Hack`, `JetBrains Mono`, `Iosevka`, `monospace`
+Fallbacks: `Hack`, `JetBrains Mono`, `Iosevka`, `monospace`
 
 Edit the font line in `conkyrc`:
 ```
 font = 'Hack:size=8',
-```
-
----
-
-## Network Interfaces
-
-Replace `enp27s0` / `enp5s0` in `conkyrc` with your actual interface names:
-```bash
-ip link show
 ```
 
 ---
@@ -93,3 +105,13 @@ Default width is **340px** — narrow and unobtrusive. To widen:
 maximum_width = 420,
 ```
 and adjust the `rule.png` / `header_bg.png` `-s` width parameters in `conky.text`.
+
+---
+
+## Requirements
+
+- Conky 1.10+ (Lua config syntax)
+- `ip` (from iproute2) for network detection
+- `curl` for WAN IP
+- `nvidia-smi` (optional, for NVIDIA GPU stats)
+- Recursive Mono Casual Static font (or fallback)
